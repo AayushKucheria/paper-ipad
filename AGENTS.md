@@ -102,6 +102,8 @@ Package SideStore builds with `scripts/package-ipa.py` (see INTEGRATE.md); never
 
 After verifying each SideStore update, keep the current Paper IPA in SideStore’s Files folder and remove superseded Paper IPA copies after confirming they match the Mac archives byte for byte.
 
+On 29 November 2026, iPadOS denied launch with a signing error and the only current Paper profiles used an app identifier with a team suffix. The [README recovery steps](README.md#install-on-your-ipad-and-keep-it-working) restored the exact app identifier and launch. The replacement profile expires 6 December 2026 at 12:06:25 UTC. All 99 Documents files were present after recovery. The Reader PDF catalog and book cache refreshed, and the other 97 files matched their pre-recovery hashes. The current IPA is in SideStore’s Files folder.
+
 Backup: `~/Documents/Paper Backups/2026-11-18-213214/before`; SHA-256 manifest: `library-sha256.json` in its parent. Post-install verification copy: `~/Documents/Paper Backups/2026-11-18-sidestore-verification`. Prepared IPA: `~/Documents/Paper Backups/SideStore Setup/Paper.ipa` (retained 22 October build; re-sign before installation).
 
 The old profile expired 27 October 2026 at 22:03:04 UTC. Xcode recovery failed because no cached profile or configured Apple Account was available. SideStore recovery succeeded; no application code was changed or rebuilt this session. Future Xcode updates must coordinate certificate use with SideStore and retain identity, backup and hash checks.
@@ -110,13 +112,13 @@ Setup/refresh instructions: https://docs.sidestore.io/docs/installation/install 
 
 ## Reuse status
 
-Stealable: yes. The repository is public; `wrap` keeps README.md (people) and INTEGRATE.md (agents) current and scans each diff for owner identifiers. Last checked 18 Nov 2026.
+Stealable: yes. The repository is public. The 29 November 2026 check covered the signing recovery documentation and its diff.
 
 | Dimension | Status | Evidence |
 | --- | --- | --- |
-| Docs | Current through PencilKit reader | INTEGRATE code map and packaging updated 18 Nov |
-| Current-file privacy | Owner UDID/team moved to ignored `.env.device`; gitleaks run on the commit set | 18 Nov wrap |
+| Docs | SideStore recovery documented | README and INTEGRATE updated 29 Nov |
+| Current-file privacy | Owner UDID/team live in ignored `.env.device` | 29 Nov documentation diff scanned |
 | History privacy | Public history rewritten and rescanned; old repo kept as private archive; the pre-public history lives only in `~/Documents/Paper Backups/public-adoption-review-2026-11-18/pre-public-history.bundle` | Local pre-push guard blocks it and owner identifiers |
-| Setup verification | Simulator unit/UI tests; owner device via SideStore. Fresh adopter account untested | 18 Nov |
+| Setup verification | In-place SideStore recovery verified on the owner’s iPad. Fresh adopter account untested | 29 Nov |
 | License | MIT | `LICENSE` |
 | Demo | 23-second PDF Markup demo + screenshots, synthetic documents | `docs/demo.mp4`, `docs/images/README.md`; doesn't show the PencilKit reader yet |

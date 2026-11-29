@@ -52,6 +52,12 @@ For SideStore, follow its [installation guide](https://docs.sidestore.io/docs/in
 
 Check Paper’s days remaining in SideStore and refresh before expiry. SideStore attempts background refresh; it has not been verified for Paper, so manually refresh every few days until you confirm it works on your device. LocalDevVPN is needed during renewal; downloaded reading and handwriting work offline without it.
 
+If the Home Screen says “Paper is no longer available,” keep Paper installed to preserve its library.
+
+1. Connect LocalDevVPN over Wi-Fi. In **SideStore → My Apps**, tap Paper’s days counter to refresh its signing and try opening Paper again.
+2. If Paper still won’t open, back up its Documents folder. In **SideStore → Settings → Advanced Settings → User Customizations**, enable **Customize AppID**.
+3. In **My Apps → +**, import your current Paper IPA. Enter the installed app’s original bundle ID, uncheck **Append Team ID**, and install in place using the original signing team.
+
 The original installation’s SideStore migration and launch were verified on 18 November 2026, with all 35 saved files unchanged. Reader and Anthropic credentials carried over. The PencilKit reader build was later installed in place through SideStore with the library and existing ink preserved.
 
 [Paid Apple Developer membership](https://developer.apple.com/programs/) offers longer-lived signing for US$99/year or local equivalent. TestFlight requires that membership and [each build expires after 90 days](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/).
