@@ -1,17 +1,17 @@
-# Paper: Reader library
+# Paper: PDF library
 
-## Direct reading and library density
+## Earlier article and EPUB readers
 
-Paper targets Aayush’s iPad in portrait. The direct reader uses one 820-point layout and one text size. Pencil writes on the continuous article or book chapter through a PencilKit canvas (`PKCanvasView`, Pencil-only drawing policy) layered over the HTML reader, with Apple's `PKToolPicker` for pen, highlighter, colors, eraser and lasso; there is no drawing mode. Fingers scroll; one scroll offset drives both layers, so ink stays in document coordinates. Each section's `PKDrawing` is saved in the document folder after every completed stroke. Pre-PencilKit stroke files are converted on first open and kept unmodified as a recoverable copy. Markup is enabled only after WebKit reports a document height that can reach the saved position. Review captures exclude the tool picker. PDFs keep Quick Look. Reopening restores ink and position. Document backups include the ink and original source files.
+Paper targets iPad in portrait. The direct reader uses one 820-point layout and one text size. Pencil writes on the continuous article or book chapter through a PencilKit canvas (`PKCanvasView`, Pencil-only drawing policy) layered over the HTML reader, with Apple's `PKToolPicker` for pen, highlighter, colors, eraser and lasso; there is no drawing mode. Fingers scroll; one scroll offset drives both layers, so ink stays in document coordinates. Each section's `PKDrawing` is saved in the document folder after every completed stroke. Pre-PencilKit stroke files are converted on first open and kept unmodified as a recoverable copy. Markup is enabled only after WebKit reports a document height that can reach the saved position. Review captures exclude the tool picker. PDFs keep Quick Look. Reopening restores ink and position. Document backups include the ink and original source files.
 
-- New Reader articles keep their original HTML and canonical text. The offline reading copy caches available figures and labels missing ones. Existing PDF-backed reading copies retain their native Markup route.
-- Unencrypted ePubs use the publication’s spine and local assets, with ink and reading position stored per section. At the end of a section a "Next: <title> ↓" button appears, and at its start a "↑ Previous: <title>" button; both sit in a row under the navigation bar because iPadOS doesn't report the floating Pencil palette's frame. Short sections show both immediately. Section titles collapse markup whitespace. The last-read section is remembered. (An overscroll gesture was tried first and dropped: easy to miss, and its hint sat behind the palette.) Reader downloads require an available raw ePub (`withRawSourceUrl`); records with empty URLs or unreadable uploads stay listed with Open in Reader, and one malformed record never hides the rest of a page. Books and articles refresh at launch when stale (15 minutes). Files import supports local books.
-- The library has independent shelf and format filters. Downloaded, Reading and Shortlist can overlap. Opening a document updates recency. Starting or finishing reading is an explicit shelf action.
+- Previously prepared Reader articles keep their original HTML and canonical text. The offline reading copy caches available figures and labels missing ones. Existing PDF-backed reading copies retain their native Markup route.
+- Unencrypted ePubs use the publication’s spine and local assets, with ink and reading position stored per section. At the end of a section a "Next: <title> ↓" button appears, and at its start a "↑ Previous: <title>" button; both sit in a row under the navigation bar because iPadOS doesn't report the floating Pencil palette's frame. Short sections show both immediately. Section titles collapse markup whitespace. The last-read section is remembered. (An overscroll gesture was tried first and dropped: easy to miss, and its hint sat behind the palette.)
+- Previously saved articles and EPUBs open from **Library actions → Saved articles and books**. Normal startup refreshes only the PDF catalog.
 - Direct reading reuses the existing review pipeline. A marked portion of the article and its nearby text become a review capture. Before any send, match the approved quote uniquely against the retained source and deliver the exact source text. Unmatched or ambiguous drafts stay local. ePub ink and drafts stay local until Paper can verify canonical text on the original Reader item.
 
 ## 22 October iteration
 
-These requirements supersede earlier download-opening behavior. Implemented under the user’s instruction to proceed directly; verification is recorded below.
+This section records the 22 October requirements and evidence. The current interface is described under User experience.
 
 | User requirement | Direction |
 | --- | --- |
@@ -45,18 +45,19 @@ Scope decision after user delegated sequencing, 22 October: start with Reader ar
 
 ## User experience
 
-Keep Apple's Quick Look and native Markup for reading and drawing. Add two library views:
+Paper uses Apple’s Quick Look and native Markup for reading and drawing. The main library has three views.
 
 | View | Contents | Action |
 | --- | --- | --- |
-| Library | Every PDF in Reader across all locations, with title, author and description | Download a PDF, or open its existing local copy |
-| Downloaded | Reader PDFs, prepared articles and existing PDFs imported from Files | Open offline in Quick Look |
-| Articles | Reader article metadata, with explicit preparation into stable pages | Read and draw in native Markup; preserve original article identity |
-| Markups | Pending drafts and new/changed marked pages across local documents | Scroll through editable cards; open source context; confirm each send |
+| On this iPad | Downloaded and imported PDFs | Open offline in Quick Look, import a PDF, or try the sample |
+| Reader PDFs | PDFs across Reader locations | Download a PDF or open its local copy |
+| Review | Pending drafts and new or changed marks | Open the source, edit notes, and confirm any Reader send |
+
+Bookmarks and Currently Reading are available from the filter menu. Opening a document updates recency. Previously saved articles and EPUBs are accessible from Library actions.
 
 Search title, author and description. Show missing metadata honestly. Refresh on connection and when the user requests it; retain the last successful catalog for offline browsing. Use Reader's saved date for newest-first ordering, with title as a stable fallback. Do not download PDFs during catalog refresh.
 
-Downloads validate and save without opening. Downloaded is the default pane; tapping a saved document opens its local reading copy. Show active progress, elapsed seconds and a retryable error. Keep the library usable during operations. Quick Look retains its native drawing, save and share controls. The separate Review markup screen prepares and sends reviewed text highlights; native ink/image upload and contents/metadata panels remain deferred.
+Downloads validate and save without opening. On this iPad is the default pane; tapping a saved document opens its local reading copy. Show active progress, elapsed seconds and a retryable error. Keep the library usable during operations. Quick Look retains its native drawing, save and share controls. The separate Review markup screen prepares and sends reviewed text highlights; native ink/image upload and contents/metadata panels remain deferred.
 
 ## Data preservation
 
@@ -123,7 +124,7 @@ Updated `prototypes/markup-review.html` demonstrates full-page scrolling, page n
 
 User approved implementation of the library and revised review preview, and supplied an Anthropic API key in ignored `.env`. Use direct API access with a per-user key in device-only Keychain; provision it through a temporary file, never bundle it. Existing Reader token remains in its Keychain service.
 
-Review uses PDFKit as a read-only, scrollable context beside editable passage, handwriting transcription and labeled AI interpretation. Native Quick Look remains the editing path. User selects up to six pages per analysis, allowing multi-page passages; only those page images and source text go to Anthropic. Explain this beside Analyze. Persist drafts locally before delivery; confirmations send text to the original Reader document. Ambiguous delivery must reconcile or remain blocked against duplicate creation. Source and working PDFs remain authoritative.
+Review uses PDFKit as a read-only, scrollable context beside editable passage, handwriting transcription and labeled AI interpretation. Native Quick Look remains the editing path. User selects up to six pages per analysis, allowing multi-page passages; only those page images and source text go to Anthropic. Ask for explicit confirmation before sending the selected images and text to Anthropic. Persist drafts locally before delivery; confirmations send text to the original Reader document. Ambiguous delivery must reconcile or remain blocked against duplicate creation. Source and working PDFs remain authoritative.
 
 Local removal uses Recently Removed with restore and explicit permanent deletion. Moving there retains all markup and draft records; storage is freed only by permanent deletion. This reversible default resolves the unanswered removal preference.
 

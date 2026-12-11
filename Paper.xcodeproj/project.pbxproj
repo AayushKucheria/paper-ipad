@@ -18,11 +18,13 @@
 		345553FEF7FE83B4ED629A6E /* SectionNavigator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 873E6CDEC03F926881B89FBD /* SectionNavigator.swift */; };
 		3A5103826655FB146608C87D /* ReadingModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE4F4E394F2B048B4D472DF /* ReadingModel.swift */; };
 		4BA9D4898075C17F2A74F870 /* EPUBImportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CBC098A0A013E289BC21B17 /* EPUBImportTests.swift */; };
+		4C3EDA8319CEEACECC515029 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E2B1A747036D01571ACEA663 /* PrivacyInfo.xcprivacy */; };
 		4C524CEF4E447924ACDD19AF /* ReaderLibraryModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64389BFA6D7F50F972207FF4 /* ReaderLibraryModelTests.swift */; };
 		4EF1AF14388B4FE9F83B5AEE /* ArticleRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF3DB0ADDC7BAFA09BE4C3D1 /* ArticleRenderer.swift */; };
 		552D80EF2CFC9C4F4C53FFAC /* DirectArticlePreparation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68C5D18CAE98906FC52AF4F6 /* DirectArticlePreparation.swift */; };
 		56FF54DA7F70C6ECF4288C8F /* DirectArticleReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3038DEE1C884F36E2C27F472 /* DirectArticleReader.swift */; };
 		59C99C00F84FE0923D4995D9 /* ReaderLiveSmokeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D713653A2E3895550EB37F04 /* ReaderLiveSmokeTests.swift */; };
+		7A2FC86865B25B30E36222E8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0479A48847EB2CF9C7CD69B5 /* Assets.xcassets */; };
 		7C3A015A239712AF7FFBB53A /* BackupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF1CE01598F5056432878B5D /* BackupTests.swift */; };
 		812020645E3049CA0026D526 /* ReaderStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53E4B3952C13A5EF495D8E2E /* ReaderStorageTests.swift */; };
 		8378480ED6F8438B57197C75 /* AnthropicMarkupAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F19EB48E5A60F84D0BC699B /* AnthropicMarkupAPI.swift */; };
@@ -69,6 +71,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0479A48847EB2CF9C7CD69B5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		047BDA1A2A6D897E0A269A42 /* ReviewNetworkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewNetworkTests.swift; sourceTree = "<group>"; };
 		0B8479CF41D602A807F22449 /* NativePDFPreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativePDFPreview.swift; sourceTree = "<group>"; };
 		10573DFD35D984F011D3F7BE /* PaperApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperApp.swift; sourceTree = "<group>"; };
@@ -109,6 +112,7 @@
 		D830C0697EC769753A010E39 /* DirectArticlePreparationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectArticlePreparationTests.swift; sourceTree = "<group>"; };
 		DF1CE01598F5056432878B5D /* BackupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupTests.swift; sourceTree = "<group>"; };
 		DFB531C364CB2F78BF14A39F /* DocumentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentStore.swift; sourceTree = "<group>"; };
+		E2B1A747036D01571ACEA663 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		E4A4AF17AA27633C4522F70E /* DocumentCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentCover.swift; sourceTree = "<group>"; };
 		E69D12EFBEFA3F46987926E2 /* ReadingFlowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadingFlowTests.swift; sourceTree = "<group>"; };
 		E7107A6457F2DE1C6C0E69CD /* DirectInkStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DirectInkStore.swift; sourceTree = "<group>"; };
@@ -153,6 +157,7 @@
 			children = (
 				3F19EB48E5A60F84D0BC699B /* AnthropicMarkupAPI.swift */,
 				AF3DB0ADDC7BAFA09BE4C3D1 /* ArticleRenderer.swift */,
+				0479A48847EB2CF9C7CD69B5 /* Assets.xcassets */,
 				438FEFC389F60F4FA6F37037 /* BackupSettings.swift */,
 				2D51EC33B3903D1394529280 /* BackupSnapshot.swift */,
 				68C5D18CAE98906FC52AF4F6 /* DirectArticlePreparation.swift */,
@@ -165,6 +170,7 @@
 				3AD27FC28B32E176E4B5F5C8 /* MarkupsInboxView.swift */,
 				0B8479CF41D602A807F22449 /* NativePDFPreview.swift */,
 				10573DFD35D984F011D3F7BE /* PaperApp.swift */,
+				E2B1A747036D01571ACEA663 /* PrivacyInfo.xcprivacy */,
 				8CC2A1B3DB7BF8D97D7B381C /* ReaderAPI.swift */,
 				837114CDE999B2A8B9775C26 /* ReaderCatalog.swift */,
 				50272C37BB3A996A8C55DE5F /* ReaderCredentials.swift */,
@@ -226,6 +232,7 @@
 			buildConfigurationList = D3E05D09E3588C7C23721E97 /* Build configuration list for PBXNativeTarget "Paper" */;
 			buildPhases = (
 				C8267D7B8F74A86F39C13F3F /* Sources */,
+				C819C2526643FA75CED9B03B /* Resources */,
 			);
 			buildRules = (
 			);
@@ -300,6 +307,18 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C819C2526643FA75CED9B03B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A2FC86865B25B30E36222E8 /* Assets.xcassets in Resources */,
+				4C3EDA8319CEEACECC515029 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		40986389A71072A1AF34F892 /* Sources */ = {
@@ -386,13 +405,15 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.aayush.paper.reader;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 2;
 			};
 			name = Release;
 		};
@@ -499,13 +520,15 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.aayush.paper.reader;
 				SDKROOT = iphoneos;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 2;
 			};
 			name = Debug;
 		};

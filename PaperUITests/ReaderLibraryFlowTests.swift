@@ -10,6 +10,7 @@ import XCTest
         _ = try await URLSession.shared.data(from: URL(string: "http://localhost:18767/reset")!)
         let app = XCUIApplication()
         app.launchEnvironment = ["PAPER_UI_TEST": "1", "PAPER_TEST_RESET": "1", "PAPER_TEST_DIRECT_DRAW": "1", "PAPER_READER_BASE_URL": "http://localhost:18767/api/v3/"]
+        app.launchEnvironment["PAPER_TEST_READING_FORMATS"] = "1"
         app.launch()
         app.buttons["reader-connection"].tap()
         let token = app.secureTextFields["reader-token"]
@@ -97,6 +98,7 @@ import XCTest
         _ = try await URLSession.shared.data(from: URL(string: "http://localhost:18767/reset")!)
         let app = XCUIApplication()
         app.launchEnvironment = ["PAPER_UI_TEST": "1", "PAPER_TEST_RESET": "1", "PAPER_READER_BASE_URL": "http://localhost:18767/api/v3/"]
+        app.launchEnvironment["PAPER_TEST_READING_FORMATS"] = "1"
         app.launch()
         app.buttons["reader-connection"].tap()
         let token = app.secureTextFields["reader-token"]
@@ -127,6 +129,18 @@ import XCTest
         let counts = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Int])
         XCTAssertGreaterThanOrEqual(counts["epub_list_requests"] ?? 0, 1)
         XCTAssertEqual(counts["epub_file_requests"], 1)
+
+        app.terminate()
+        app.launchEnvironment.removeValue(forKey: "PAPER_TEST_RESET")
+        app.launchEnvironment.removeValue(forKey: "PAPER_TEST_READING_FORMATS")
+        app.launch()
+        XCTAssertTrue(app.buttons["downloaded-tab"].waitForExistence(timeout: 10))
+        XCTAssertFalse(open.exists)
+        app.buttons["Library actions"].tap()
+        app.buttons["Saved articles and books"].tap()
+        XCTAssertTrue(open.waitForExistence(timeout: 10))
+        open.tap()
+        XCTAssertTrue(close.waitForExistence(timeout: 15))
     }
     func testAnalyzeReviewSendPersistAndRestoreDownload() async throws {
         XCUIDevice.shared.orientation = .portrait
@@ -162,6 +176,7 @@ import XCTest
         app.buttons["save-anthropic-key"].tap()
         app.buttons["All pages"].tap(); app.buttons["analysis-page-1"].tap()
         app.buttons["analyze-markup"].tap()
+        app.buttons["Send to Anthropic"].tap()
         let quote=app.textViews["review-quote"]
         XCTAssertTrue(quote.waitForExistence(timeout:20),app.debugDescription)
         let note=app.textViews["review-note"]
@@ -270,15 +285,19 @@ import XCTest
         app.buttons["shortlist-guide"].tap()
         app.descendants(matching: .any).matching(identifier: "actions-guide").firstMatch.tap()
         app.buttons["Mark as currently reading"].tap()
+        app.buttons["shelf-filters"].tap()
         app.buttons["reading-tab"].tap()
         XCTAssertTrue(open.exists)
+        app.buttons["shelf-filters"].tap()
         app.buttons["shortlisted-tab"].tap()
         XCTAssertTrue(open.exists)
         app.terminate()
         app.launchEnvironment.removeValue(forKey: "PAPER_TEST_RESET")
         app.launch()
+        app.buttons["shelf-filters"].tap()
         app.buttons["shortlisted-tab"].tap()
         XCTAssertTrue(open.waitForExistence(timeout: 8))
+        app.buttons["shelf-filters"].tap()
         app.buttons["reading-tab"].tap()
         XCTAssertTrue(open.exists)
     }

@@ -10,6 +10,8 @@ struct ReviewView: View {
     @State private var visiblePage = 1
     @State private var showHistory = false
     @State private var showAllPages = false
+    @State private var showAnalysis = false
+    @State private var confirmAnalysis = false
     @State private var retryID: UUID?
     var body: some View {
         NavigationStack {
@@ -29,7 +31,15 @@ struct ReviewView: View {
                 ToolbarItem(placement:.topBarTrailing) { Button("AI settings",systemImage:"key") { showSettings = true }.disabled(model.busy) }
             }
             .sheet(isPresented:$showSettings) { AISettingsView(credentials:model.aiCredentials) }
-            .task { await model.loadPages() }
+            .task {
+                showAnalysis = model.items.isEmpty
+                await model.loadPages()
+            }
+            .confirmationDialog("Send selected pages to Anthropic?", isPresented: $confirmAnalysis, titleVisibility: .visible) {
+                Button("Send to Anthropic") { task = Task { await model.analyze() } }
+            } message: {
+                Text("Paper sends images and nearby text from the selected \(locationNoun), which may contain personal information. Usage is billed to your Anthropic account.")
+            }
             .onChange(of:model.items) { _,_ in model.save() }
             .interactiveDismissDisabled(model.busy)
             .confirmationDialog("Allow another send?",isPresented:$allowRetry,titleVisibility:.visible) {
@@ -81,9 +91,16 @@ struct ReviewView: View {
         ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment:.leading,spacing:14) {
-                Text("What to keep").font(.system(size:25,design:.serif))
-                Text("\(model.pendingItems.count) to review").font(.subheadline).foregroundStyle(.secondary)
-                if model.items.isEmpty { Text("Choose the marked \(locationNoun) to prepare notes. Your ink is saved on this iPad.").foregroundStyle(.secondary) }
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Notes").font(.system(size: 26, design: .serif))
+                    Spacer()
+                    Button("Add note", systemImage: "square.and.pencil") { model.addDraft() }
+                        .accessibilityIdentifier("add-review-draft").disabled(model.busy)
+                }
+                if model.items.isEmpty {
+                    Text("Add a note yourself or turn selected markup into a draft with Claude.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
                 ForEach(model.items.indices.filter { model.items[$0].state == .draft || model.items[$0].state == .sending },id:\.self) { index in
                     reviewCard(index)
                 }
@@ -93,45 +110,9 @@ struct ReviewView: View {
                         ForEach(completed,id:\.self) { index in reviewCard(index) }
                     }
                 }
-                Divider().padding(.vertical,6)
-                Text("Analyze \(locationNoun)").font(.headline)
-                HStack {
-                    Text("\(model.selectedPages.count) of 6 \(locationNoun) selected").font(.caption)
-                    Spacer()
-                    if !model.isDirectReading { Button(showAllPages ? "Marked pages" : "All pages") { showAllPages.toggle() }.font(.caption) }
-                }
-                if model.markedPages.isEmpty && !showAllPages {
-                    Text(model.isDirectReading
-                         ? "Open the document to capture a marked region."
-                         : "No separate markup annotations detected. Choose All pages to include flattened marks or add context.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                ScrollView(.horizontal) {
-                    LazyHStack(alignment:.top,spacing:10) {
-                        ForEach(showAllPages ? model.analysisNumbers : model.markedPages,id:\.self) { number in
-                            Button { model.togglePage(number) } label: {
-                                VStack(spacing:5) {
-                                    previewThumbnail(number)
-                                        .frame(width:100,height:130).clipped()
-                                        .overlay(RoundedRectangle(cornerRadius:6).stroke(model.selectedPages.contains(number) ? Color.accentColor : Color.gray.opacity(0.25),lineWidth:model.selectedPages.contains(number) ? 3 : 1))
-                                    Label(model.isDirectReading ? directRegionLabel(number) : "Page \(number)",systemImage:model.selectedPages.contains(number) ? "checkmark.circle.fill" : "circle").font(.caption)
-                                    Text(model.changedPages.contains(number) ? "New / changed" : "Reviewed / context").font(.caption2).foregroundStyle(.secondary)
-                                }
-                            }.buttonStyle(.plain).disabled(model.busy || (!model.selectedPages.contains(number) && model.selectedPages.count >= 6))
-                                .accessibilityIdentifier("analysis-page-\(number)")
-                        }
-                    }.padding(4)
-                }
-                if !model.analysisNumbers.isEmpty {
-                    Toggle("Reanalyze unchanged \(locationNoun)",isOn:$model.reanalyze).font(.caption).disabled(model.busy)
-                    Text("Analysis uses the selected \(locationNoun). Confirm each quote and note separately before sending to Reader.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                HStack {
-                    Button("Analyze selected \(locationNoun)") { task=Task { await model.analyze() } }.buttonStyle(.borderedProminent).accessibilityIdentifier("analyze-markup").disabled(model.selectedPages.isEmpty)
-                    Button("Add draft") { model.addDraft() }.accessibilityIdentifier("add-review-draft")
-                }.disabled(model.busy)
-                if let latest = model.usage.last { Text(latest.summary).font(.caption).foregroundStyle(.secondary) }
+                DisclosureGroup("Draft with Claude", isExpanded: $showAnalysis) {
+                    analysisControls.padding(.top, 8)
+                }.padding(14).background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
                 if model.busy {
                     HStack { ProgressView(); TimelineView(.periodic(from:model.started,by:1)) { context in
                         Text("\(model.phase) · \(max(0,Int(context.date.timeIntervalSince(model.started))))s").font(.caption)
@@ -146,6 +127,46 @@ struct ReviewView: View {
             .onAppear { if let id = model.selectedID { DispatchQueue.main.async { proxy.scrollTo(id,anchor:.top) } } }
         }
     }
+    private var analysisControls: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("\(model.selectedPages.count) of 6 \(locationNoun) selected").font(.caption)
+                Spacer()
+                if !model.isDirectReading { Button(showAllPages ? "Marked pages" : "All pages") { showAllPages.toggle() }.font(.caption) }
+            }
+            if model.markedPages.isEmpty && !showAllPages {
+                Text(model.isDirectReading
+                     ? "Open the document to capture a marked region."
+                     : "No separate markup annotations detected. Choose All pages to include flattened marks or add context.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            ScrollView(.horizontal) {
+                LazyHStack(alignment:.top,spacing:10) {
+                    ForEach(showAllPages ? model.analysisNumbers : model.markedPages,id:\.self) { number in
+                        Button { model.togglePage(number) } label: {
+                            VStack(spacing:5) {
+                                previewThumbnail(number)
+                                    .frame(width:100,height:130).clipped()
+                                    .overlay(RoundedRectangle(cornerRadius:6).stroke(model.selectedPages.contains(number) ? Color.accentColor : Color.gray.opacity(0.25),lineWidth:model.selectedPages.contains(number) ? 3 : 1))
+                                Label(model.isDirectReading ? directRegionLabel(number) : "Page \(number)",systemImage:model.selectedPages.contains(number) ? "checkmark.circle.fill" : "circle").font(.caption)
+                                Text(model.changedPages.contains(number) ? "New / changed" : "Reviewed / context").font(.caption2).foregroundStyle(.secondary)
+                            }
+                        }.buttonStyle(.plain).disabled(model.busy || (!model.selectedPages.contains(number) && model.selectedPages.count >= 6))
+                            .accessibilityIdentifier("analysis-page-\(number)")
+                    }
+                }.padding(4)
+            }
+            if !model.analysisNumbers.isEmpty {
+                Toggle("Include previously analyzed \(locationNoun)", isOn: $model.reanalyze)
+                    .font(.caption).disabled(model.busy)
+            }
+            Button("Analyze selected \(locationNoun)") { confirmAnalysis = true }
+                .buttonStyle(.borderedProminent).accessibilityIdentifier("analyze-markup")
+                .disabled(model.busy || model.selectedPages.isEmpty)
+            if let latest = model.usage.last { Text(latest.summary).font(.caption).foregroundStyle(.secondary) }
+        }
+    }
+
     @ViewBuilder private func previewThumbnail(_ number: Int) -> some View {
         if let page = model.directPages?.first(where: { $0.number == number }),
            let image = UIImage(data: page.jpeg) {
@@ -170,9 +191,9 @@ struct ReviewView: View {
                 Label(error, systemImage: "exclamationmark.circle").font(.caption)
                     .foregroundStyle(.secondary).accessibilityIdentifier("review-error")
             }
-            field("Your note · transcription",text:$model.items[index].note,id:"review-note",disabled:item.state != .draft)
+            field("Note",text:$model.items[index].note,id:"review-note",disabled:item.state != .draft)
             if !item.interpretation.isEmpty || item.kind == "diagram" || item.quote.isEmpty {
-                field("Diagram / other marks · AI interpretation",text:$model.items[index].interpretation,id:"review-interpretation",disabled:item.state != .draft)
+                field("Interpretation",text:$model.items[index].interpretation,id:"review-interpretation",disabled:item.state != .draft)
             }
             if let alternatives = item.alternatives, !alternatives.isEmpty {
                 DisclosureGroup("Other transcriptions (\(alternatives.count))") {
@@ -190,17 +211,19 @@ struct ReviewView: View {
                     }.padding(.top,8)
                 }.font(.subheadline)
             }
-            if item.quote.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty {
-                Label("Your drawing stays on this iPad. To send a note to Reader, add an exact passage from the original.",systemImage:"pencil.and.outline").font(.caption).foregroundStyle(.secondary)
+            if item.state == .draft, model.document.readerID != nil, !item.canSend {
+                Text("Add an exact passage to send this note to Reader.").font(.caption).foregroundStyle(.secondary)
             }
             if item.state == .draft {
                 HStack {
-                    Button(item.canSend ? "Skip" : "Keep on iPad") { model.items[index].state = .skipped; model.save() }
+                    Button("Keep on iPad") { model.items[index].state = .skipped; model.save() }
                     Spacer()
-                    Button("Confirm & send") { task=Task { await model.send(item.id) } }.buttonStyle(.borderedProminent)
-                        .disabled(!item.canSend || model.document.readerID == nil).accessibilityIdentifier("send-review")
+                    if model.document.readerID != nil {
+                        Button("Send to Reader") { task = Task { await model.send(item.id) } }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(!item.canSend).accessibilityIdentifier("send-review")
+                    }
                 }.disabled(model.busy)
-                if model.document.readerID == nil { Text("Notes stay on this iPad. Sending requires the original Reader link.").font(.caption).foregroundStyle(.secondary) }
             } else if item.state == .sending {
                 Button("Check delivery") { task=Task { await model.checkDelivery(item.id) } }.disabled(model.busy)
                 Button("I checked Reader; allow retry…") { retryID=item.id; allowRetry=true }.font(.caption).disabled(model.busy)
@@ -212,7 +235,7 @@ struct ReviewView: View {
             .overlay(RoundedRectangle(cornerRadius:14).stroke(model.selectedID == item.id ? Color.accentColor.opacity(0.5) : Color.clear))
     }
     private func field(_ label:String,text:Binding<String>,id:String,disabled:Bool) -> some View {
-        VStack(alignment:.leading,spacing:5) { Text(label).font(.subheadline); TextEditor(text:text).frame(minHeight:80,maxHeight:140).padding(6)
+        VStack(alignment:.leading,spacing:5) { Text(label).font(.subheadline.weight(.medium)); TextEditor(text:text).frame(minHeight:64,maxHeight:140).padding(6)
             .overlay(RoundedRectangle(cornerRadius:8).stroke(Color.gray.opacity(0.35))).accessibilityIdentifier(id).disabled(disabled || model.busy) }
     }
 }

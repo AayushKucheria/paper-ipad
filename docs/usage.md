@@ -1,26 +1,25 @@
 # Using Paper
 
-An iPad reading library for PDFs, Reader articles and EPUBs, with Apple Pencil writing and reviewed notes sent back to Readwise Reader.
+Paper is an iPad PDF library with offline reading, Apple Pencil Markup, and optional Readwise Reader and Claude connections.
 
 ## Read and write
 
-**Downloaded opens first.** Tap a document's cover or title to read it offline. The ••• menu offers Review markup, Export annotated PDF and Remove download. **Library** browses Reader PDFs; the compact library shows overlapping Downloaded, Reading and Shortlist shelves plus a format filter.
+**On this iPad** opens first. Import a PDF from Files or open the sample to try Markup. **Reader PDFs** lets you browse and download PDFs from a connected Reader account. The filter menu opens your bookmarks and currently reading shelf. A PDF’s ••• menu offers **Review markup**, **Export annotated PDF**, and **Remove download**.
 
-**Articles and EPUBs** open in a fixed portrait reader. Put the Pencil down anywhere to write; there's no mode to enter. Apple's native tool palette gives pen, highlighter, colors, eraser and lasso. One finger scrolls, and ink stays attached to the text as you scroll. Ink and reading position are saved per article or EPUB chapter, separately from the original text. Unlocked EPUBs only. Article copies prepared as PDFs by earlier versions still open with native PDF Markup, and ink from the pre-PencilKit reader is migrated automatically with the original file kept.
+If you saved articles or EPUBs in an earlier build, open **Library actions → Saved articles and books**. Existing copies open with their saved handwriting and reading positions.
 
 **PDFs** open in Apple's Quick Look Markup. Finish with **Done** to commit your edits. Paper preserves the untouched original and saves your handwriting in a separate annotated copy. Saving works independently of AI analysis.
 
-**Recently Removed** keeps the whole document with its markup and review drafts. Restore returns it to Downloaded. Permanent deletion explicitly asks for confirmation.
+**Recently Removed** keeps the whole document with its markup and review drafts. Restore returns it to your library. Permanent deletion explicitly asks for confirmation.
 
 **Refresh:** cached metadata appears immediately. "Check for updates" fetches changed records; "Refresh entire catalog" also reconciles remote removals. Local work remains independent.
 
 ## Review your markup
 
-1. Open **Markups** to scroll through pending notes across your documents, or choose **Review markup** from a document’s ••• menu.
-2. For PDFs, pick page thumbnails visually, up to six at a time. For articles and EPUB chapters, Paper captures your ink with the nearby original text; the tool palette is excluded from the image. Marked pages appear first; **All pages** lets you include surrounding context or flattened marks. Newly changed marked pages are selected automatically, up to the six-page limit.
-3. Tap **Analyze selected pages**. Paper sends those annotated page images and their original text to Anthropic using your API account.
-4. Scroll through the resulting cards. Check and edit the quoted passage, handwriting transcription and labeled AI interpretation.
-5. **Confirm and send to Reader** creates a text highlight and note on the original Reader document.
+1. Open **Review** for pending notes across your documents, or choose **Review markup** from a PDF’s ••• menu.
+2. Choose **Add note** to write one yourself, or open **Draft with Claude** and select up to six pages. **All pages** includes surrounding context and pages with flattened ink. Paper preselects new or changed marked pages.
+3. Tap **Analyze selected pages**, then confirm **Send to Anthropic**. Paper sends the selected annotated page images and nearby text using your Anthropic API account.
+4. Edit the note and verify any quoted passage or AI interpretation. Use **Keep on iPad** to file it locally, or **Send to Reader** when the draft has a matching passage and the document has a Reader link.
 
 Drawings without a clear text association stay as local drafts. Choose a meaningful source passage if you want to send one; Paper keeps the quote empty when association is uncertain. The original ink stays in the annotated PDF, while Reader receives reviewed text.
 
@@ -28,7 +27,7 @@ Delivery requires a matching source passage and a Reader document link. If a sen
 
 ## AI quality and cost
 
-Analysis is deliberate: reading, writing and editing drafts make no Anthropic request. A wholly unchanged selection is skipped unless you choose **Reanalyze unchanged pages**. Unchanged pages selected alongside new marks are included as context. Each selected page contributes a complete image, roughly 1,560 pixels on its longest edge, and up to 16,000 characters of original text.
+Analysis is deliberate: reading, writing and editing drafts make no Anthropic request. A wholly unchanged selection is skipped unless you choose **Include previously analyzed pages**. Unchanged pages selected alongside new marks are included as context. Each selected page contributes a complete image, roughly 1,560 pixels on its longest edge, and up to 16,000 characters of original text.
 
 **AI settings** offers Sonnet and cheaper Haiku. Sonnet remains the default while Haiku’s handwriting quality is evaluated. Paper retains token usage and displays estimated request costs where supported; your provider bill is authoritative. [Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing):
 

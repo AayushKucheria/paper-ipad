@@ -31,7 +31,7 @@ xcodebuild test -project Paper.xcodeproj -scheme Paper \
   -derivedDataPath build
 ```
 
-Last run: 68 simulator unit tests passed, one opt-in physical test skipped (18 Nov 2026, PencilKit reader). Simulator UI flows passed: article one-finger scrolling with the tool picker open, ink/position restoration, review capture and one confirmed fixture delivery; EPUB chapter isolation; Quick Look Markup persistence. Simulator touches do not establish physical Pencil behavior. Rerun after the wrap merge with the committed blank team: 69 unit tests, 0 failures, 2 opt-in live tests skipped. Earlier: physical article read/render and Downloaded/Markups/review/backup UI checks (22 Oct); physical Anthropic analysis and 717-PDF full refresh (21 Oct).
+Last run (12 Dec 2026): 80 signed simulator unit tests passed, with two opt-in tests skipped. Seven simulator UI tests passed, with four live tests skipped. A separate iPad Pro simulator run verified the first-run PDF interface, native Markup persistence and reopening a previously saved EPUB through Library actions. The iPad-only Release build and SideStore staging passed. See [HANDOFF.md](HANDOFF.md) for the physical-device signing blocker.
 
 ## Build and install on the iPad
 
@@ -102,7 +102,7 @@ Package SideStore builds with `scripts/package-ipa.py` (see INTEGRATE.md); never
 
 After verifying each SideStore update, keep the current Paper IPA in SideStore’s Files folder and remove superseded Paper IPA copies after confirming they match the Mac archives byte for byte.
 
-On 29 November 2026, iPadOS denied launch with a signing error and the only current Paper profiles used an app identifier with a team suffix. The [README recovery steps](README.md#install-on-your-ipad-and-keep-it-working) restored the exact app identifier and launch. The replacement profile expires 6 December 2026 at 12:06:25 UTC. All 99 Documents files were present after recovery. The Reader PDF catalog and book cache refreshed, and the other 97 files matched their pre-recovery hashes. The current IPA is in SideStore’s Files folder.
+On 29 November 2026, iPadOS denied launch with a signing error and the only current Paper profiles used an app identifier with a team suffix. The [README recovery steps](README.md#install-on-your-ipad-and-keep-it-working) restored the exact app identifier and launch. The replacement profile expired 6 December 2026 at 12:06:25 UTC. All 99 Documents files were present after recovery. The Reader PDF catalog and book cache refreshed, and the other 97 files matched their pre-recovery hashes. The recovery IPA is in SideStore’s Files folder alongside the staged PDF-first candidate.
 
 Backup: `~/Documents/Paper Backups/2026-11-18-213214/before`; SHA-256 manifest: `library-sha256.json` in its parent. Post-install verification copy: `~/Documents/Paper Backups/2026-11-18-sidestore-verification`. Prepared IPA: `~/Documents/Paper Backups/SideStore Setup/Paper.ipa` (retained 22 October build; re-sign before installation).
 
@@ -112,13 +112,13 @@ Setup/refresh instructions: https://docs.sidestore.io/docs/installation/install 
 
 ## Reuse status
 
-Stealable: yes. The repository is public. The 29 November 2026 check covered the signing recovery documentation and its diff.
+Stealable: yes. The repository is public. The 12 December 2026 check covered the PDF-first candidate and its diff.
 
 | Dimension | Status | Evidence |
 | --- | --- | --- |
-| Docs | SideStore recovery documented | README and INTEGRATE updated 29 Nov |
-| Current-file privacy | Owner UDID/team live in ignored `.env.device` | 29 Nov documentation diff scanned |
+| Docs | PDF-first behavior and adoption steps current | README, INTEGRATE and usage guide updated 12 Dec |
+| Current-file privacy | Owner UDID/team live in ignored `.env.device` | 12 Dec candidate diff scanned. New icon is original artwork and the fixtures use synthetic data |
 | History privacy | Public history rewritten and rescanned; old repo kept as private archive; the pre-public history lives only in `~/Documents/Paper Backups/public-adoption-review-2026-11-18/pre-public-history.bundle` | Local pre-push guard blocks it and owner identifiers |
-| Setup verification | In-place SideStore recovery verified on the owner’s iPad. Fresh adopter account untested | 29 Nov |
+| Setup verification | Signed simulator suites and the iPad-only Release package passed. Fresh adopter installation pending | 12 Dec candidate staged and verified byte for byte |
 | License | MIT | `LICENSE` |
 | Demo | 23-second PDF Markup demo + screenshots, synthetic documents | `docs/demo.mp4`, `docs/images/README.md`; doesn't show the PencilKit reader yet |

@@ -6,7 +6,7 @@ Start by inspecting the adopter's project, platform, storage and signing setup. 
 
 | Path | Responsibility |
 | --- | --- |
-| `Paper/PaperApp.swift`, `Paper/ReadingModel.swift` | App entry and reading/library interface |
+| `Paper/PaperApp.swift`, `Paper/ReadingModel.swift` | App entry, PDF library and access to previously saved articles and EPUBs |
 | `Paper/NativePDFPreview.swift` | Native Quick Look/Markup bridge |
 | `Paper/DocumentStore.swift` | Original/working PDFs, atomic storage, removal/restore |
 | `Paper/ReaderAPI.swift`, `Paper/ReaderLibraryModel.swift`, `Paper/ReaderCatalog.swift` | Reader fetch, cached catalog and reconciliation |
@@ -26,11 +26,11 @@ Use the adopter's Reader token and optional Anthropic key through the in-app scr
 
 `Documents/Library/{UUID}/` stores immutable `source.pdf`, edited `reading.pdf`, `document.json` and optional `review.json`. `Documents/reader-catalog.json` holds catalog metadata. Recently Removed preserves the whole document folder. Preserve these semantics when extracting storage or changing paths. Keep Keychain service identity stable for an existing install; changing bundle/signing identity can strand data. Never uninstall an existing library to test an update.
 
-For a PDF viewer extraction, take the native wrapper and storage model first, then connect them to the target app's navigation. For Reader integration, retain pagination, rate limiting, expiring-source refresh, unauthenticated signed-file downloads and validation before committing files. For analysis, keep page selection and explicit user action; drafts must remain editable before manual sending. Review the dated research in `docs/` without treating prior account observations as guarantees for a new account.
+For a PDF viewer extraction, take the native wrapper and storage model first, then connect them to the target app's navigation. For Reader integration, retain pagination, rate limiting, expiring-source refresh, unauthenticated signed-file downloads and validation before committing files. For analysis, keep page selection and ask the user to confirm the transfer to Anthropic; drafts must remain editable before manual sending. Review the dated research in `docs/` without treating prior account observations as guarantees for a new account.
 
 ## Verify
 
-Read [AGENTS.md](AGENTS.md) before running tests. Discover an available iPad simulator with `xcrun simctl list devices available`; run the documented signed unit tests with that destination. `scripts/reader-test-server.py` supports controlled local service tests. Confirm download, Markup save/reopen, draft persistence, removal and restore with synthetic PDFs. Use test accounts and explicit authorization before paid analysis or creating Reader highlights. Report local tests separately from physical-device behavior and live-service delivery; physical installation on a new adopter account and live-service delivery were not verified during this preparation.
+Read [AGENTS.md](AGENTS.md) before running tests. Discover an available iPad simulator with `xcrun simctl list devices available`; run the documented signed unit tests with that destination. `scripts/reader-test-server.py` supports controlled local service tests. Confirm download, Markup save/reopen, draft persistence, removal and restore with synthetic PDFs. The Reader article and EPUB acquisition fixtures opt in to formats beyond PDF with `PAPER_TEST_READING_FORMATS=1` in the debug UI-test environment. Use test accounts and explicit authorization before paid analysis or creating Reader highlights. Report local tests separately from physical-device behavior and live-service delivery; physical installation on a new adopter account and live-service delivery were not verified during this preparation.
 
 ## Package for SideStore
 

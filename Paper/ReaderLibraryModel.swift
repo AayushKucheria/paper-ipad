@@ -66,11 +66,11 @@ import OSLog
         } catch { booksError = "Saved book metadata couldn’t be loaded. Refresh Books to try again." }
         connected = self.api != nil
     }
-    func start() async {
+    func start(includeOtherFormats: Bool = false) async {
         guard !started else { return }
         started = true
         if connected && (lastSynced == nil || Date().timeIntervalSince(lastSynced!) > 900) { await refresh() }
-        // Books and articles also refresh at launch, not only when the Library shelf is opened.
+        guard includeOtherFormats else { return }
         if connected, booksLastSynced.map({ Date().timeIntervalSince($0) > 900 }) ?? true { await refreshBooks() }
         if connected, articlesLastSynced.map({ Date().timeIntervalSince($0) > 900 }) ?? true { await refreshArticles() }
     }

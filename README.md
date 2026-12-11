@@ -1,6 +1,6 @@
 # Paper
 
-An iPad reading library for scribbling with Apple Pencil, connected to Readwise Reader. Write directly on Reader articles and EPUBs with Apple's native pen, highlighter, eraser and lasso, or mark up PDFs in Quick Look. Originals stay untouched, and you can turn selected marked pages into editable review notes with Claude, then send them to Reader as highlights.
+Paper is a quiet PDF library for iPad. Import a PDF from Files or download one from Readwise Reader, read offline, and mark it up with Apple Pencil. Paper keeps the original and saves your handwriting in a separate copy you can export.
 
 [Watch the 23-second demo](docs/demo.mp4) · Draw on a sample PDF with Markup, save, and return to Downloaded.
 
@@ -23,11 +23,11 @@ You need a Mac with Xcode, an iPad running iPadOS 18+, and your own Apple signin
 
 1. Open `Paper.xcodeproj` in Xcode. Choose your signing team for the app and test targets. For a separate installation, choose your own bundle identifier; preserve the existing identity when updating an existing Paper library.
 2. Choose an iPad simulator or your own connected iPad and run the Paper scheme. Hardware needs Developer Mode.
-3. Connect Reader in the app; enter the optional Anthropic key in AI settings. Keys stay in separate Keychain services. Check that library entries load, then open an article, write on it with the Pencil, and reopen it to see your ink.
+3. Connect Reader in the app; enter the optional Anthropic key in AI settings. Keys stay in separate Keychain services. Import a PDF or try the sample. Open Markup, write on a page, tap Done, and reopen the PDF to see your ink.
 
 Verified from a clean clone on 18 November 2026: Xcode discovered all three targets and the Paper scheme; all 34 signed unit tests passed on the iPad Air 11-inch (M4), iOS 27.0 simulator. A new adopter’s physical installation and live Reader/Anthropic accounts still need verification.
 
-The [usage guide](docs/usage.md) describes library, review, delivery and storage behavior, with dated research and historical pricing estimates. Check your provider's current pricing. Analysis sends selected page images and source text to Anthropic; sending a reviewed note to Reader is a separate manual action. Real Reader passage matching and downstream placement remain unverified.
+Previously saved articles and EPUBs are available from the library actions menu. The [usage guide](docs/usage.md) describes library, review, delivery and storage behavior, with dated research and historical pricing estimates. Check your provider's current pricing. Analysis sends selected page images and source text to Anthropic; sending a reviewed note to Reader is a separate manual action. Real Reader passage matching and downstream placement remain unverified.
 
 ## Make it yours
 

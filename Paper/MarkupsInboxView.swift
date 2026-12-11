@@ -115,9 +115,6 @@ private struct InboxDocumentCards: View {
                     Button("Open marked text", systemImage: "scribble") { onReadDirect(model.document) }
                 }
             }
-            if !changedPages.isEmpty {
-                Button("Choose marked pages to analyze", systemImage: "sparkles") { onOpen(model.document, nil) }.buttonStyle(.bordered)
-            }
             ForEach(model.items.indices.filter { model.items[$0].state == .draft || model.items[$0].state == .sending }, id: \.self) { index in
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {

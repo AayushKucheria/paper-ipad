@@ -66,10 +66,21 @@ struct ReadingView: View {
     @State private var showRemoved = false
     @State private var showAISettings = false
     @FocusState private var searchFocused: Bool
-    private enum Shelf: String { case downloaded = "Downloaded", reading = "Reading", shortlist = "Shortlist", library = "Library", markups = "Markups" }
+    private enum Shelf: String {
+        case downloaded = "On this iPad", reading = "Currently reading", shortlist = "Bookmarks"
+        case library = "Reader PDFs", markups = "Review", earlier = "Saved articles and books"
+    }
     private enum Format: String, CaseIterable { case all = "All formats", pdf = "PDFs", article = "Articles", epub = "Books" }
     @State private var shelf = Shelf.downloaded
-    @State private var format = Format.all
+    @State private var format = ReadingView.includesTestFormats ? Format.all : Format.pdf
+    private static var includesTestFormats: Bool {
+        #if DEBUG
+        let environment = ProcessInfo.processInfo.environment
+        return environment["PAPER_UI_TEST"] == "1" && environment["PAPER_TEST_READING_FORMATS"] == "1"
+        #else
+        return false
+        #endif
+    }
     @State private var booksRefreshStarted = Date()
     @AppStorage(libraryPreferenceKey("shortlist")) private var shortlistData = Data()
     @AppStorage(libraryPreferenceKey("reading")) private var currentlyReadingData = Data()
@@ -86,7 +97,7 @@ struct ReadingView: View {
     @State private var showImporter = false
     @State private var showConnection = false
     @State private var unavailablePDF: ReaderPDF?
-    @State private var status = "Your downloads and markup stay on this iPad."
+    @State private var status: String?
     init() {
         let setup = LibrarySetup()
         readerCredentials = setup.credentials; aiCredentials = setup.aiCredentials; readerBaseURL = setup.baseURL
@@ -119,20 +130,25 @@ struct ReadingView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
                             Button("Recently Removed") { showRemoved = true }
+                            if library.downloads.contains(where: { documentFormat($0) != .pdf }) {
+                                Button("Saved articles and books", systemImage: "books.vertical") { selectShelf(.earlier) }
+                            }
                             Button("AI settings") { showAISettings = true }
                             Button("Backups", systemImage: "externaldrive") { showBackup = true }
                         } label: { Image(systemName:"ellipsis.circle") }.accessibilityLabel("Library actions")
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Import PDF or ePub", systemImage: "folder") { showImporter = true }.disabled(reading.importing)
+                        Button("Import PDF", systemImage: "plus") { showImporter = true }.disabled(reading.importing)
                     }
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
-                    Text(backupStatus).font(.caption).foregroundStyle(.secondary).padding(.vertical, 7)
-                        .frame(maxWidth: .infinity).background(.regularMaterial)
+                    if let backupStatus {
+                        Text(backupStatus).font(.caption).foregroundStyle(.secondary).padding(.vertical, 7)
+                            .frame(maxWidth: .infinity).background(.regularMaterial)
+                    }
                 }
                 .overlay { if reading.importing { importProgress } }
-                .fileImporter(isPresented: $showImporter, allowedContentTypes: [.pdf, UTType(filenameExtension: "epub") ?? .data]) { result in
+                .fileImporter(isPresented: $showImporter, allowedContentTypes: [.pdf]) { result in
                     switch result {
                     case .success(let url): reading.importPDF(url)
                     case .failure(let error): reading.error = error.localizedDescription
@@ -178,7 +194,7 @@ struct ReadingView: View {
                 .onChange(of: reading.documents) { _, _ in library.reloadDownloads() }
                 .onChange(of: library.connected) { _, connected in if connected { refreshVisibleCatalogs() } }
                 .onChange(of: scenePhase) { _, phase in if phase == .active { backup.requestBackup(store: reading.store); inboxRevision = UUID() } }
-                .task { await library.start(); backup.requestBackup(store: reading.store) }
+                .task { await library.start(includeOtherFormats: Self.includesTestFormats); backup.requestBackup(store: reading.store) }
         }.tint(Color(red: 0.20, green: 0.31, blue: 0.25)).preferredColorScheme(.light)
     }
     private var analysisEndpoint: URL {
@@ -189,26 +205,33 @@ struct ReadingView: View {
         #endif
         return URL(string:"https://api.anthropic.com/v1/messages")!
     }
-    private var backupStatus: String {
+    private var backupStatus: String? {
         if backup.isBackingUp { return "Saved on this iPad · Backing up…" }
         if backup.errorMessage != nil { return "Saved on this iPad · Backup needs attention in Backups" }
-        if let date = backup.lastBackup { return "Saved on this iPad · Last backup " + date.formatted(date: .abbreviated, time: .shortened) }
-        return status + " · Set up Backups to keep another copy."
+        return status
     }
     private var libraryControls: some View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 5) {
                 tab(.downloaded, id: "downloaded-tab")
-                tab(.reading, id: "reading-tab")
-                tab(.shortlist, id: "shortlisted-tab")
                 tab(.library, id: "library-tab")
                 tab(.markups, id: "markups-tab")
                 Spacer(minLength: 0)
+                Menu {
+                    Button(Shelf.reading.rawValue, systemImage: "book") { selectShelf(.reading) }
+                        .accessibilityIdentifier("reading-tab")
+                    Button(Shelf.shortlist.rawValue, systemImage: "bookmark") { selectShelf(.shortlist) }
+                        .accessibilityIdentifier("shortlisted-tab")
+                } label: {
+                    Label("Shelf filters", systemImage: "line.3.horizontal.decrease")
+                        .labelStyle(.iconOnly)
+                        .frame(minWidth: 44, minHeight: 44)
+                }.accessibilityIdentifier("shelf-filters")
             }
             HStack(spacing: 8) {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                    TextField("Search title, author, or description", text: $query)
+                    TextField(shelf == .markups ? "Search reviews" : "Search documents", text: $query)
                         .focused($searchFocused)
                         .accessibilityIdentifier("pdf-search")
                         .textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -218,19 +241,21 @@ struct ReadingView: View {
                     }
                 }.padding(8).background(.background, in: RoundedRectangle(cornerRadius: 8))
                 if shelf != .markups {
-                    Menu {
-                        ForEach(Format.allCases, id: \.self) { choice in
-                            Button {
-                                format = choice
-                                refreshVisibleCatalogs()
-                            } label: {
-                                if choice == format { Label(choice.rawValue, systemImage: "checkmark") }
-                                else { Text(choice.rawValue) }
-                            }.accessibilityIdentifier(choice == .article ? "articles-tab" : "format-\(choice)")
-                        }
-                    } label: {
-                        Label(format.rawValue, systemImage: "line.3.horizontal.decrease")
-                    }.buttonStyle(.bordered).accessibilityIdentifier("format-filter")
+                    if Self.includesTestFormats {
+                        Menu {
+                            ForEach(Format.allCases, id: \.self) { choice in
+                                Button {
+                                    format = choice
+                                    refreshVisibleCatalogs()
+                                } label: {
+                                    if choice == format { Label(choice.rawValue, systemImage: "checkmark") }
+                                    else { Text(choice.rawValue) }
+                                }.accessibilityIdentifier(choice == .article ? "articles-tab" : "format-\(choice)")
+                            }
+                        } label: {
+                            Label(format.rawValue, systemImage: "line.3.horizontal.decrease")
+                        }.buttonStyle(.bordered).accessibilityIdentifier("format-filter")
+                    }
                     if shelf == .library && library.connected {
                         Menu {
                             Button("Check for updates") { refreshVisibleCatalogs(force: true) }
@@ -245,6 +270,9 @@ struct ReadingView: View {
             }
             if shelf != .markups {
                 HStack(spacing: 8) {
+                    if [.reading, .shortlist, .earlier].contains(shelf) {
+                        Text(shelf.rawValue).font(.subheadline.weight(.semibold))
+                    }
                     if let start = activeCatalogStarted {
                         HStack(spacing: 6) {
                             ProgressView().controlSize(.small)
@@ -252,8 +280,10 @@ struct ReadingView: View {
                         }.accessibilityElement(children: .combine).accessibilityIdentifier("refresh-progress")
                     }
                     let count = visibleLocal.count + visibleRemote.count
-                    Text(count == 1 ? "1 document" : "\(count) documents")
-                        .font(.caption).foregroundStyle(.secondary).accessibilityIdentifier("pdf-count")
+                    if count > 0 || shelf != .downloaded {
+                        Text(count == 1 ? "1 document" : "\(count) documents")
+                            .font(.caption).foregroundStyle(.secondary).accessibilityIdentifier("pdf-count")
+                    }
                     Spacer()
                 }
             }
@@ -299,12 +329,16 @@ struct ReadingView: View {
         }
     }
 
+    private func selectShelf(_ choice: Shelf) {
+        shelf = choice
+        status = nil
+        searchFocused = false
+        if choice == .markups { inboxRevision = UUID() }
+        refreshVisibleCatalogs()
+    }
+
     private func tab(_ choice: Shelf, id: String) -> some View {
-        Button {
-            shelf = choice
-            if choice == .markups { inboxRevision = UUID() }
-            refreshVisibleCatalogs()
-        } label: {
+        Button { selectShelf(choice) } label: {
             Text(choice.rawValue).font(.subheadline.weight(.medium)).padding(.horizontal, 11).frame(minHeight: 40)
                 .foregroundStyle(shelf == choice ? Color.white : Color.accentColor)
                 .background(shelf == choice ? Color.accentColor : .clear, in: RoundedRectangle(cornerRadius: 7))
@@ -322,13 +356,15 @@ struct ReadingView: View {
 
     private var visibleLocal: [StoredDocument] {
         var documents = library.filteredDownloads(query: query).filter { document in
-            guard format == .all || format == documentFormat(document) else { return false }
+            let kind = documentFormat(document)
+            if shelf == .earlier { return kind != .pdf }
+            guard format == .all || format == kind else { return false }
             let id = identity(document)
             switch shelf {
             case .reading: return currentlyReading.contains(id)
             case .shortlist: return shortlist.contains(id)
             case .downloaded, .library: return true
-            case .markups: return false
+            case .markups, .earlier: return false
             }
         }
         if shelf == .reading {
@@ -362,25 +398,48 @@ struct ReadingView: View {
         let local = visibleLocal
         let remote = visibleRemote
         if local.isEmpty && remote.isEmpty {
-            emptyState(title: query.isEmpty ? shelf.rawValue : "No matches",
-                message: query.isEmpty ? shelfHint : "Try another format, title, author, or description.")
-            if query.isEmpty && shelf == .library && !library.connected {
-                Button("Connect Reader") { showConnection = true }.buttonStyle(.borderedProminent).padding()
-            }
-            if query.isEmpty && shelf == .downloaded && format == .all {
-                Button("Try a sample PDF") { reading.openSample() }.accessibilityIdentifier("sample").padding()
+            if query.isEmpty && shelf == .downloaded {
+                VStack(spacing: 14) {
+                    Image(systemName: "doc.richtext")
+                        .font(.system(size: 34, weight: .light))
+                        .foregroundStyle(Color.accentColor)
+                        .accessibilityHidden(true)
+                    Text("Your PDF library").font(.system(.largeTitle, design: .serif))
+                    Text("Read offline and write on your PDFs with Apple Pencil.")
+                        .foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    ViewThatFits {
+                        HStack(spacing: 16) { importPDFButton; samplePDFButton }
+                        VStack(spacing: 12) { importPDFButton; samplePDFButton }
+                    }.padding(.top, 6)
+                }.padding(40).frame(maxWidth: .infinity)
+                    .background(Color(red: 0.96, green: 0.95, blue: 0.91))
+            } else {
+                emptyState(title: query.isEmpty ? shelf.rawValue : "No matches",
+                    message: query.isEmpty ? shelfHint : "Try another title or author.")
+                if query.isEmpty && shelf == .library && !library.connected {
+                    Button("Connect Reader") { showConnection = true }.buttonStyle(.borderedProminent).padding()
+                }
             }
         }
         ForEach(local) { localRow($0) }
         ForEach(remote) { remoteRow($0) }
     }
 
+    private var importPDFButton: some View {
+        Button("Import PDF") { showImporter = true }.buttonStyle(.borderedProminent)
+    }
+
+    private var samplePDFButton: some View {
+        Button("Try a sample PDF") { reading.openSample() }.accessibilityIdentifier("sample")
+    }
+
     private var shelfHint: String {
         switch shelf {
-        case .downloaded: return "Download from Library or import a file to read offline."
+        case .downloaded: return "Open a PDF to read and mark it up, even offline."
         case .reading: return "Use a document’s menu to mark it as currently reading."
         case .shortlist: return "Bookmark a document to keep it here."
         case .library: return library.connected ? "Check Reader for more saved documents." : "Connect Reader to browse saved documents."
+        case .earlier: return "Articles and books you saved in an earlier version appear here."
         case .markups: return ""
         }
     }
@@ -532,7 +591,7 @@ struct ReadingView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(nonempty(title) ?? "Untitled").font(.system(.headline, design: .serif)).foregroundStyle(.primary).lineLimit(2)
-                Text([nonempty(author), kind == .epub ? "ePub" : kind == .article ? "Article" : "PDF", status]
+                Text([nonempty(author), kind == .epub ? "EPUB" : kind == .article ? "Article" : nil, status]
                     .compactMap { $0 }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 if let summary = nonempty(summary) {

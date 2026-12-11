@@ -1,6 +1,15 @@
 # Paper delivery plan — 21 October 2026
 
-## Direct reading verification
+## PDF-first release candidate — 12 December 2026
+
+- [x] Simplify navigation to On this iPad, Reader PDFs, and Review. Move other PDF shelves to the filter menu and surface previously saved articles and EPUBs from Library actions.
+- [x] Offer an import and a sample on the empty library. Make manual notes easy to find and place analysis behind an explicit confirmation.
+- [x] Verify signed simulator tests and the iPad-only Release build. Verify an older EPUB reopens in the PDF-first interface after relaunch.
+- [x] Back up the existing library and verify the IPA staged on the iPad matches the Mac archive.
+- [ ] Import through SideStore with the original identity, verify launch and compare the Documents hashes.
+- [ ] Prepare App Store signing, listing and privacy details, and confirm Reader integration distribution permission. See [HANDOFF.md](HANDOFF.md).
+
+## Direct reading verification (earlier builds)
 
 - Verify the compact library’s filters overlap and shelf membership survives relaunch.
 - Prepare a Reader fixture as an article, draw directly, relaunch and reopen, then check that ink persists. Verify reviewed text goes to the original Reader ID through the fixture service.

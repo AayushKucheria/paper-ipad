@@ -46,7 +46,7 @@ import XCTest
         let actions=app.descendants(matching:.any).matching(identifier:"actions-\(id)").firstMatch
         XCTAssertTrue(actions.waitForExistence(timeout:15));actions.tap();app.buttons["Review markup"].tap()
         let analyze=app.buttons["analyze-markup"]
-        XCTAssertTrue(analyze.waitForExistence(timeout:15));analyze.tap()
+        XCTAssertTrue(analyze.waitForExistence(timeout:15));analyze.tap(); app.buttons["Send to Anthropic"].tap()
         let note=app.textViews["review-note"]
         XCTAssertTrue(note.waitForExistence(timeout:150),"The selected saved pages should produce reviewable drafts using the provisioned Anthropic key")
         let shot=XCTAttachment(screenshot:XCUIScreen.main.screenshot());shot.name="Physical iPad review after Anthropic analysis";shot.lifetime = .keepAlways;add(shot)

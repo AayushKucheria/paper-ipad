@@ -8,6 +8,8 @@ final class ReadingFlowTests: XCTestCase {
         let downloaded = app.buttons["downloaded-tab"]
         XCTAssertTrue(downloaded.waitForExistence(timeout: 10))
         XCTAssertTrue(downloaded.isSelected, "Paper should start with downloaded reading material")
+        XCTAssertTrue(app.buttons["sample"].exists)
+        XCTAssertFalse(app.buttons["format-filter"].exists)
         let markups = app.buttons["markups-tab"]
         XCTAssertTrue(markups.exists, "Pending markup needs its own library-wide inbox")
         if markups.exists {
