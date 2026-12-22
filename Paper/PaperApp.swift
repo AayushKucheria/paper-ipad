@@ -135,6 +135,12 @@ struct ReadingView: View {
                             }
                             Button("AI settings") { showAISettings = true }
                             Button("Backups", systemImage: "externaldrive") { showBackup = true }
+                            Link(destination: URL(string: "https://aayush.world/ipad-app-support/paper/privacy/")!) {
+                                Label("Privacy Policy", systemImage: "hand.raised")
+                            }
+                            Link(destination: URL(string: "https://aayush.world/ipad-app-support/paper/support/")!) {
+                                Label("Help & Support", systemImage: "questionmark.circle")
+                            }
                         } label: { Image(systemName:"ellipsis.circle") }.accessibilityLabel("Library actions")
                     }
                     ToolbarItem(placement: .topBarTrailing) {
@@ -538,8 +544,20 @@ struct ReadingView: View {
                 if library.activeDownloadID == item.id {
                     ProgressView().frame(minWidth: 44, minHeight: 44)
                 } else if kind == .article || item.canDownload {
-                    Button(library.removedDocument(for: item) != nil ? "Restore" : library.downloadErrorID == item.id ? "Retry" : "Download") {
+                    let isRestore = library.removedDocument(for: item) != nil
+                    let isRetry = library.downloadErrorID == item.id
+                    let action = isRestore ? "Restore" : isRetry ? "Retry" : "Download"
+                    let symbol = isRestore ? "arrow.uturn.backward" : isRetry ? "arrow.clockwise" : "arrow.down.to.line"
+                    Button {
                         Task { await retrieve(entry, thenOpen: false) }
+                    } label: {
+                        if kind == .pdf {
+                            Label(action, systemImage: symbol)
+                                .labelStyle(.iconOnly)
+                                .frame(minWidth: 44, minHeight: 44)
+                        } else {
+                            Text(action)
+                        }
                     }.buttonStyle(.bordered).disabled(library.activeDownloadID != nil)
                         .accessibilityIdentifier(kind == .pdf ? "download-\(item.id)" : "prepare-\(item.id)")
                 } else {

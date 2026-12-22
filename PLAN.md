@@ -6,8 +6,11 @@
 - [x] Offer an import and a sample on the empty library. Make manual notes easy to find and place analysis behind an explicit confirmation.
 - [x] Verify signed simulator tests and the iPad-only Release build. Verify an older EPUB reopens in the PDF-first interface after relaunch.
 - [x] Back up the existing library and verify the IPA staged on the iPad matches the Mac archive.
-- [ ] Import through SideStore with the original identity, verify launch and compare the Documents hashes.
-- [ ] Prepare App Store signing, listing and privacy details, and confirm Reader integration distribution permission. See [HANDOFF.md](HANDOFF.md).
+- [x] Confirm the SideStore update, launch, and PDF workflow on the physical iPad (owner-reported).
+- [ ] Record the post-install Documents hash comparison and signing-profile expiry.
+- [x] Prepare the App Store listing drafts and publish the privacy policy and support pages.
+- [x] Ask Readwise to confirm Reader integration distribution permission.
+- [ ] Resolve the first release scope, complete App Store signing and verify TestFlight. See [HANDOFF.md](HANDOFF.md).
 
 ## Direct reading verification (earlier builds)
 
