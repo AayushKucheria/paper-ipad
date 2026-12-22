@@ -39,12 +39,12 @@ SideStore signs the app on the iPad, so the Mac build can be unsigned and needs 
 ```sh
 xcodebuild build -project Paper.xcodeproj -scheme Paper -configuration Release \
   -destination 'generic/platform=iOS' -derivedDataPath build-device CODE_SIGNING_ALLOWED=NO
-python3 scripts/package-ipa.py build-device/Paper.ipa \
+python3 scripts/package-ipa.py build-device \
   --app build-device/Build/Products/Release-iphoneos/Paper.app
 ```
 
 `scripts/package-ipa.py` writes exactly one `Payload/Paper.app` and refuses archives containing macOS metadata. Don't zip with `ditto --sequesterRsrc` or Finder: SideStore rejected such an archive by treating `Payload/._Paper.app` as the app. Set `PAPER_BUNDLE_ID` if you changed the identifier.
 
-Import `build-device/Paper.ipa` through SideStore. Follow the [README’s renewal and recovery steps](README.md#install-on-your-ipad-and-keep-it-working) to preserve the signing identity of an existing installation. After recovery, verify launch on the device and compare its Documents files against the backup. In-place recovery was verified on the owner’s iPad on 29 November 2026. Fresh adopter setup remains untested. Device backups, IPAs and provisioning files stay outside version control.
+Import the printed IPA path through SideStore. The filename comes from the built app’s version and build number, for example `Paper-1.0-build-2.ipa`. Increment `CURRENT_PROJECT_VERSION` in `project.yml` for each new staged build, regenerate with `xcodegen generate`, and keep the filename when copying it to the iPad. Follow the [README’s renewal and recovery steps](README.md#install-on-your-ipad-and-keep-it-working) to preserve the signing identity of an existing installation. After recovery, verify launch on the device and compare its Documents files against the backup. In-place recovery was verified on the owner’s iPad on 29 November 2026. Fresh adopter setup remains untested. Device backups, IPAs and provisioning files stay outside version control.
 
 If you fork with a different bundle ID, review the Keychain service defaults in `Paper/ReaderCredentials.swift` and the Anthropic store before choosing credential identity. Preserve these for an existing installation. Device scripts accept your bundle ID through `PAPER_BUNDLE_ID`; `.env` is not loaded for shell configuration.
